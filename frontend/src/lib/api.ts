@@ -89,8 +89,10 @@ async function attemptRefresh(): Promise<boolean> {
       })
       tokenStore.set(data.access_token)
       return true
-    } catch {
-      tokenStore.clear()
+    } catch (error) {
+      // Only a refusal ends the session. A sleeping server or no signal does not.
+      if (!(error instanceof ApiError)) throw error
+      if (error.status === 401 || error.status === 422) tokenStore.clear()
       return false
     } finally {
       refreshInFlight = null

@@ -117,6 +117,7 @@ export function AvatarUploader({ name, value, onChange }: AvatarUploaderProps) {
         ref={fileInput}
         type="file"
         accept="image/*"
+        aria-label="Choose a photo"
         className="visually-hidden"
         onChange={(event) => {
           void handleFile(event.target.files?.[0])

@@ -8,6 +8,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  FieldGroup,
   Modal,
   SkeletonCard,
   StarPicker,
@@ -351,10 +352,9 @@ function ReviewModal({
       }
     >
       <div className="stack">
-        <div className="field">
-          <label>Rating</label>
+        <FieldGroup label="Rating">
           <StarPicker value={rating} onChange={setRating} />
-        </div>
+        </FieldGroup>
         <Textarea
           label="Anything to add?"
           placeholder="Turned up on time, clean work, fair price…"

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -50,61 +51,91 @@ export function Button({
 
 /* ---------- Form fields ---------- */
 
-interface FieldWrapProps {
+interface FieldText {
   label: string
   hint?: string
   error?: string
-  children: ReactNode
 }
 
-function FieldWrap({ label, hint, error, children }: FieldWrapProps) {
+/** Ties a label, and the hint or error under the box, to the box itself. */
+function useField({ hint, error }: FieldText, givenId?: string) {
+  const ownId = useId()
+  const id = givenId ?? ownId
+  const noteId = `${id}-note`
+  return {
+    id,
+    noteId,
+    box: {
+      id,
+      'aria-invalid': error ? true : undefined,
+      'aria-describedby': error || hint ? noteId : undefined,
+    },
+  }
+}
+
+function FieldWrap({
+  id,
+  noteId,
+  label,
+  hint,
+  error,
+  children,
+}: FieldText & { id: string; noteId: string; children: ReactNode }) {
   return (
     <div className="field">
-      <label>{label}</label>
+      <label htmlFor={id}>{label}</label>
       {children}
-      {error ? <span className="error-text">{error}</span> : hint ? <span className="hint">{hint}</span> : null}
+      {(error || hint) && (
+        <span id={noteId} className={error ? 'error-text' : 'hint'}>
+          {error || hint}
+        </span>
+      )}
     </div>
   )
 }
 
-type InputProps = InputHTMLAttributes<HTMLInputElement> & {
-  label: string
-  hint?: string
-  error?: string
+/** A label over a group of buttons, which has no single box to point at. */
+export function FieldGroup({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <div className="field" role="group" aria-labelledby={id}>
+      <span id={id} className="field-label">
+        {label}
+      </span>
+      {children}
+    </div>
+  )
 }
+
+type InputProps = InputHTMLAttributes<HTMLInputElement> & FieldText
 
 export function Input({ label, hint, error, ...rest }: InputProps) {
+  const { id, noteId, box } = useField({ label, hint, error }, rest.id)
   return (
-    <FieldWrap label={label} hint={hint} error={error}>
-      <input className="input" aria-invalid={error ? true : undefined} {...rest} />
+    <FieldWrap id={id} noteId={noteId} label={label} hint={hint} error={error}>
+      <input className="input" {...rest} {...box} />
     </FieldWrap>
   )
 }
 
-type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  label: string
-  hint?: string
-  error?: string
-}
+type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & FieldText
 
 export function Textarea({ label, hint, error, ...rest }: TextareaProps) {
+  const { id, noteId, box } = useField({ label, hint, error }, rest.id)
   return (
-    <FieldWrap label={label} hint={hint} error={error}>
-      <textarea className="textarea" aria-invalid={error ? true : undefined} {...rest} />
+    <FieldWrap id={id} noteId={noteId} label={label} hint={hint} error={error}>
+      <textarea className="textarea" {...rest} {...box} />
     </FieldWrap>
   )
 }
 
-type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
-  label: string
-  hint?: string
-  error?: string
-}
+type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & FieldText
 
 export function Select({ label, hint, error, children, ...rest }: SelectProps) {
+  const { id, noteId, box } = useField({ label, hint, error }, rest.id)
   return (
-    <FieldWrap label={label} hint={hint} error={error}>
-      <select className="select" {...rest}>
+    <FieldWrap id={id} noteId={noteId} label={label} hint={hint} error={error}>
+      <select className="select" {...rest} {...box}>
         {children}
       </select>
     </FieldWrap>
@@ -126,21 +157,22 @@ export function MoneyInput({
   hint?: string
   error?: string
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const { id, noteId, box } = useField({ label, hint, error }, rest.id)
   return (
-    <FieldWrap label={label} hint={hint} error={error}>
+    <FieldWrap id={id} noteId={noteId} label={label} hint={hint} error={error}>
       <input
         className="input numeric"
         type="number"
         inputMode="numeric"
         min={0}
         step={1}
-        aria-invalid={error ? true : undefined}
         value={valueCents === '' ? '' : valueCents / 100}
         onChange={(event) => {
           const shillings = event.target.value
           onChangeCents(shillings === '' ? '' : Math.round(Number(shillings)) * 100)
         }}
         {...rest}
+        {...box}
       />
     </FieldWrap>
   )

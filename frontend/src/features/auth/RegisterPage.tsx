@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 
-import { Alert, Button, Input, MoneyInput, Select } from '@/components/ui'
+import { Alert, Button, FieldGroup, Input, MoneyInput, Select } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { api, ApiError } from '@/lib/api'
 import { isValidKenyanPhone } from '@/lib/format'
@@ -97,8 +97,7 @@ export function RegisterPage() {
       <form className="card stack" onSubmit={handleSubmit} noValidate>
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <div className="field">
-          <label>I want to</label>
+        <FieldGroup label="I want to">
           <div className="segmented">
             <button type="button" aria-pressed={role === 'customer'} onClick={() => setRole('customer')}>
               Hire a fundi
@@ -107,7 +106,7 @@ export function RegisterPage() {
               Work as a fundi
             </button>
           </div>
-        </div>
+        </FieldGroup>
 
         <Input
           label="Full name"

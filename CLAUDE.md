@@ -36,9 +36,20 @@ pytest server/tests/ -v
 ruff check server/
 ruff format server/
 
+# Change a table: edit the model, then write and read through a migration
+alembic revision --autogenerate --rev-id 0002 -m "what changed"
+flask --app server.wsgi:app init-db   # apply it (Render runs this on every deploy)
+
+# Frontend checks
+cd frontend && npm test && npm run lint && npm run build
+
 # Seed Database with Realistic Kenyan Data
 python server/seed.py
 ```
+
+- **Migrations**: `server/migrations/`. `0001` is the tables as they were before migrations existed; do not edit it. `test_migrations.py` fails if a model changes without a migration.
+- **Sessions**: only a refusal from the server signs someone out. A sleeping server or no signal must leave the tokens alone.
+- **Forms**: use `Input`, `Textarea`, `Select`, `MoneyInput` or `FieldGroup`, which tie the label to the box.
 
 ## Security Standards
 

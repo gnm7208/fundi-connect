@@ -53,6 +53,7 @@ export function EscrowPaymentModal({
           setStage('done')
           notify('Payment secured in escrow', 'success')
           void queryClient.invalidateQueries({ queryKey: ['booking', booking.id] })
+          void queryClient.invalidateQueries({ queryKey: ['escrow', booking.id] })
           void queryClient.invalidateQueries({ queryKey: ['bookings'] })
         } else if (escrow.status === 'failed') {
           clearInterval(timer)

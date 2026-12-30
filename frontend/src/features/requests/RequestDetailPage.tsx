@@ -8,6 +8,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  Input,
   Modal,
   MoneyInput,
   SkeletonCard,
@@ -266,18 +267,16 @@ function QuoteModal({
           hint="Whole shillings. A 10% platform fee applies on completion."
         />
 
-        <div className="field">
-          <label>Estimated hours</label>
-          <input
-            className="input numeric"
-            type="number"
-            min={0}
-            step={0.5}
-            placeholder="3"
-            value={hours}
-            onChange={(event) => setHours(event.target.value)}
-          />
-        </div>
+        <Input
+          label="Estimated hours"
+          className="input numeric"
+          type="number"
+          min={0}
+          step={0.5}
+          placeholder="3"
+          value={hours}
+          onChange={(event) => setHours(event.target.value)}
+        />
 
         <Textarea
           label="Message to the customer"

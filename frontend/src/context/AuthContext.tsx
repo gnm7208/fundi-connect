@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { AuthContext } from '@/context/authContext'
-import { api, tokenStore, type RegisterPayload } from '@/lib/api'
+import { api, ApiError, tokenStore, type RegisterPayload } from '@/lib/api'
 import type { User } from '@/lib/types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -18,11 +18,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((me) => {
         if (!cancelled) setUser(me)
       })
-      .catch(() => {
-        if (!cancelled) {
-          tokenStore.clear()
-          setUser(null)
-        }
+      .catch((error) => {
+        if (cancelled) return
+        // Keep the tokens when the server is asleep or there is no signal, so the
+        // next visit is still signed in.
+        if (error instanceof ApiError && error.status === 401) tokenStore.clear()
+        setUser(null)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)

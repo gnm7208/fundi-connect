@@ -84,13 +84,14 @@ def create_app(config_name: str | None = None) -> Flask:
 
     @app.cli.command("init-db")
     def init_db_command():
-        """Create any missing tables.
+        """Create or update the tables by running any migrations not yet applied.
 
-        Stands in for Alembic until migrations exist: it is idempotent, so it is safe
-        to run on every deploy, but it will not alter columns on an existing table.
+        Safe to run on every deploy. A database made before migrations existed keeps
+        its data and is brought up to date from there.
         """
-        db.create_all()
-        print("Database tables are up to date.")
+        from server.utils.migrate import migrate_database
+
+        print(f"Database is at revision {migrate_database()}.")
 
     @app.cli.command("seed-demo")
     def seed_demo_command():

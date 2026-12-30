@@ -159,7 +159,7 @@ The backend deploys to **Render** from `render.yaml` (a Blueprint that also prov
 4. For a **public demo** with simulated payments, also set `DARAJA_SIMULATION_MODE=true` and `ALLOW_SIMULATED_PAYMENTS=true`. Production config refuses to boot with simulated payments unless that second flag is set deliberately.
 5. Demo data seeds itself on first boot — the start command runs `flask seed-demo`, which only populates an empty database (free plans have no shell to run a script from).
 
-The start command runs `flask init-db` before Gunicorn, which creates any missing tables (this project has no Alembic migrations yet — see [Known gaps](#known-gaps)).
+The start command runs `flask init-db` before Gunicorn, which runs any database migrations not yet applied. It is safe on every deploy, and a database made before migrations existed keeps its data.
 
 ### 2. Frontend on Vercel
 
@@ -181,13 +181,14 @@ Because the deployed frontend and API are on different origins, the app authenti
 ## Testing & quality
 
 ```bash
-pytest server/tests -q       # 47 tests
+pytest server/tests -q       # 54 tests
 ruff check server/           # lint
 ruff format server/          # format
 
 cd frontend
 npm run lint                 # oxlint
 npx tsc -b                   # strict typecheck
+npm test                     # 22 tests: sign-in, page access, paying into escrow
 npm run build                # production build
 ```
 
@@ -208,9 +209,8 @@ CI runs all of the above on every push and pull request (`.github/workflows/ci.y
 
 ## Known gaps
 
-- **No Alembic migrations.** Schema is created by `flask init-db`, which cannot alter existing tables. Adding migrations is the next infrastructure task.
 - **Rate-limit storage is in-memory**, so limits are per-process. Move to Redis before running multiple workers.
-- **No frontend test suite yet** — the backend has 47 tests; the client is covered by typecheck, lint and build only.
+- **No browser tests of a whole job yet**, from request to payout. The frontend tests cover sign-in, page access and paying into escrow.
 
 ---
 

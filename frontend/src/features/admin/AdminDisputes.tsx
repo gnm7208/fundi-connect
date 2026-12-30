@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Gavel, Scale } from 'lucide-react'
 
-import { Alert, Badge, Button, EmptyState, Modal, Textarea } from '@/components/ui'
+import { Alert, Badge, Button, EmptyState, FieldGroup, Modal, Textarea } from '@/components/ui'
 import { useToast } from '@/hooks/useToast'
 import { api, ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
@@ -165,8 +165,7 @@ function ResolveModal({ dispute, onClose }: { dispute: Dispute; onClose: () => v
       <div className="stack">
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <div className="field">
-          <label>Outcome</label>
+        <FieldGroup label="Outcome">
           <div className="segmented">
             <button
               type="button"
@@ -183,7 +182,7 @@ function ResolveModal({ dispute, onClose }: { dispute: Dispute; onClose: () => v
               Pay the fundi
             </button>
           </div>
-        </div>
+        </FieldGroup>
 
         <Alert tone="warning">
           {action === 'refund_customer'

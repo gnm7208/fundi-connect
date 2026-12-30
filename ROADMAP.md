@@ -20,7 +20,9 @@
 - [x] Frontend deployed to Vercel; CI green on main.
 - [x] Backend deployed to Render with a Neon PostgreSQL database.
 - [ ] PWA installability and offline shell.
-- [ ] Frontend test suite (Vitest + Playwright).
+- [x] Database migrations (Alembic), run on every deploy.
+- [x] Frontend tests for sign-in, page access and paying into escrow (Vitest).
+- [ ] Browser tests of a whole job from request to payout (Playwright).
 
 ## Sprint 3: Trust, Moderation & Communications
 - [ ] Verified Pro badge tiers and background check integration.

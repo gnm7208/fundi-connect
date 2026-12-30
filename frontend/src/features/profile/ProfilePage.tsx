@@ -7,6 +7,7 @@ import {
   Alert,
   Badge,
   Button,
+  FieldGroup,
   Input,
   Modal,
   MoneyInput,
@@ -180,32 +181,27 @@ export function ProfilePage() {
             </div>
 
             <div className="field-row">
-              <div className="field">
-                <label>Years of experience</label>
-                <input
-                  className="input numeric"
-                  type="number"
-                  min={0}
-                  max={60}
-                  value={experience}
-                  onChange={(event) => setExperience(event.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label>Travel radius (km)</label>
-                <input
-                  className="input numeric"
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={radius}
-                  onChange={(event) => setRadius(event.target.value)}
-                />
-              </div>
+              <Input
+                label="Years of experience"
+                className="input numeric"
+                type="number"
+                min={0}
+                max={60}
+                value={experience}
+                onChange={(event) => setExperience(event.target.value)}
+              />
+              <Input
+                label="Travel radius (km)"
+                className="input numeric"
+                type="number"
+                min={1}
+                max={100}
+                value={radius}
+                onChange={(event) => setRadius(event.target.value)}
+              />
             </div>
 
-            <div className="field">
-              <label>Availability</label>
+            <FieldGroup label="Availability">
               <div className="segmented">
                 <button type="button" aria-pressed={available} onClick={() => setAvailable(true)}>
                   Taking jobs
@@ -214,7 +210,7 @@ export function ProfilePage() {
                   Busy
                 </button>
               </div>
-            </div>
+            </FieldGroup>
 
             <Button
               variant="primary"
@@ -405,17 +401,15 @@ function AddSkillModal({ onClose }: { onClose: () => void }) {
           onChange={(event) => setSkillName(event.target.value)}
         />
 
-        <div className="field">
-          <label>Years doing this</label>
-          <input
-            className="input numeric"
-            type="number"
-            min={0}
-            max={60}
-            value={years}
-            onChange={(event) => setYears(event.target.value)}
-          />
-        </div>
+        <Input
+          label="Years doing this"
+          className="input numeric"
+          type="number"
+          min={0}
+          max={60}
+          value={years}
+          onChange={(event) => setYears(event.target.value)}
+        />
 
         <div className="modal-actions">
           <Button type="button" variant="ghost" onClick={onClose}>

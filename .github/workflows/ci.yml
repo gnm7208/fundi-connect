@@ -7,8 +7,19 @@ on:
 
 jobs:
   backend:
-    name: Backend (ruff + pytest)
+    name: Backend (ruff + pytest + migrations)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fundi
+          POSTGRES_PASSWORD: fundi
+          POSTGRES_DB: fundi_connect
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U fundi" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,9 +33,16 @@ jobs:
           ruff format --check server/
       - name: Tests
         run: pytest server/tests -q
+      - name: Migrate a real PostgreSQL database, twice
+        env:
+          DATABASE_URL: postgresql://fundi:fundi@localhost:5432/fundi_connect
+        run: |
+          flask --app server.wsgi:app init-db
+          flask --app server.wsgi:app init-db
+          alembic check
 
   frontend:
-    name: Frontend (lint + typecheck + build)
+    name: Frontend (lint + typecheck + tests + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,6 +57,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc -b
+      - run: npm test
       - run: npm run build
 
   audit:
