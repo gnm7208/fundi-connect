@@ -1,6 +1,7 @@
 Flask>=3.0.0
 Flask-SQLAlchemy>=3.1.0
-SQLAlchemy>=2.0.0
+# 2.1 makes psycopg 3 the default for postgresql:// URLs, and this app installs psycopg2.
+SQLAlchemy>=2.0,<2.1
 alembic>=1.13.0
 Flask-JWT-Extended>=4.6.0
 marshmallow>=3.20.0
