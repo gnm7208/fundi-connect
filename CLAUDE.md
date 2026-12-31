@@ -54,6 +54,10 @@ python server/seed.py
 ## Security Standards
 
 - **Rate Limiting**: Auth endpoints (login 5/min, register 3/min) and payments are strictly throttled.
+- **Who is asking**: limits count `visitor_address()` in `server/extensions.py`. Behind Render every request comes from its proxy, so never use the plain remote address.
+- **Private details**: `to_dict()` leaves out phone numbers, exact places and ID documents. Pass `include_private=True` only to the owner or an admin.
+- **Payment messages**: the callback address ends in `DARAJA_CALLBACK_TOKEN`, because Safaricom does not sign them. Without it nothing is marked paid.
+- **Roles**: sign-up makes customers and fundis only, never an admin.
 - **CORS**: Configured strictly from `CORS_ORIGINS` environment variable.
 - **Security Headers**: Enforced via `Flask-Talisman`.
 - **Password Hashing**: Secure `bcrypt` hashes.

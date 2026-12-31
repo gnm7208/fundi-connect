@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# Fundi Connect website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19, TypeScript, Vite and TanStack Query, with hand-written CSS. The [main README](../README.md) covers the whole
+project, the server and the settings.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the server on port 5050 first (see the main README), then:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Calls to `/api` go to `http://localhost:5050`. Set `VITE_API_PROXY_TARGET` for another address.
+
+## Checks
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+## Layout
+
+- `src/features/`: one folder for each part of the app, such as jobs, bookings, wallet and admin
+- `src/components/`: shared parts, with the basic ones in `ui/`
+- `src/lib/`: server calls (`api.ts`), money and dates (`format.ts`), photo uploads, installing
+- `src/context/`, `src/hooks/`: who is signed in, and short messages
+- `src/styles/`: `tokens.css` holds the colours and sizes that the other files use
+- `src/test/`: test setup, and tests of staying signed in
+
+Everything named `VITE_` is readable in the published page, so secrets belong on the server.

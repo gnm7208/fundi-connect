@@ -1,47 +1,9 @@
-# TODO — Fundi Connect Backend Build
+# TODO: Fundi Connect
 
-- [ ] Core configuration & extensions (`server/config.py`, `server/extensions.py`, `server/app.py`, `server/wsgi.py`)
-- [ ] Database models (`server/models/`)
-  - [ ] `user.py`
-  - [ ] `fundi_profile.py`
-  - [ ] `category.py`
-  - [ ] `service_request.py`
-  - [ ] `booking.py`
-  - [ ] `escrow.py`
-  - [ ] `review.py`
-  - [ ] `dispute.py`
-  - [ ] `wallet.py`
-  - [ ] `conversation.py`
-  - [ ] `notification.py`
-- [ ] Marshmallow schemas (`server/schemas/`)
-- [ ] Utils & RBAC (`server/utils/auth.py`, `server/utils/errors.py`, `server/utils/pagination.py`, `server/utils/formatters.py`)
-- [ ] Business services (`server/services/`)
-  - [ ] `auth_service.py`
-  - [ ] `daraja_service.py` (M-PESA STK Push & callback)
-  - [ ] `escrow_service.py` (Fund, release, refund, dispute)
-  - [ ] `geolocation_service.py` (Haversine & geo bounding)
-  - [ ] `booking_service.py`
-  - [ ] `wallet_service.py`
-  - [ ] `review_service.py`
-  - [ ] `notification_service.py`
-- [ ] REST API Route Blueprints (`server/routes/`)
-  - [ ] `auth.py`
-  - [ ] `fundis.py`
-  - [ ] `categories.py`
-  - [ ] `service_requests.py`
-  - [ ] `bookings.py`
-  - [ ] `payments.py`
-  - [ ] `escrow.py`
-  - [ ] `reviews.py`
-  - [ ] `disputes.py`
-  - [ ] `wallets.py`
-  - [ ] `conversations.py`
-  - [ ] `admin.py`
-- [ ] Database seed script (`server/seed.py`)
-- [ ] Test suite (`server/tests/`)
+The server, website, tests and demo data are built. [ROADMAP.md](ROADMAP.md) lists what comes next.
 
 ## App stores
-- [ ] Push and verify `https://fundi-connect-pi.vercel.app/.well-known/assetlinks.json`
-- [ ] GitHub Release v1.0.0 with signed APK
+- [x] `https://fundi-connect-pi.vercel.app/.well-known/assetlinks.json` is live
+- [x] GitHub Release v1.0.0 with signed APK
 - [ ] PWABuilder → Microsoft Store submission
 - [x] In-app account deletion

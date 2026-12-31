@@ -19,7 +19,7 @@
 - [x] Mobile-first responsive layout.
 - [x] Frontend deployed to Vercel; CI green on main.
 - [x] Backend deployed to Render with a Neon PostgreSQL database.
-- [ ] PWA installability and offline shell.
+- [x] PWA installability and offline shell.
 - [x] Database migrations (Alembic), run on every deploy.
 - [x] Frontend tests for sign-in, page access and paying into escrow (Vitest).
 - [ ] Browser tests of a whole job from request to payout (Playwright).

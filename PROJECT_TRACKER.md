@@ -62,5 +62,4 @@ not enforce ON DELETE CASCADE, so the service does not rely on it. Settings page
 Delete-my-account section. PWA work committed; keep-alive workflow added; GitHub Release
 v1.0.0-android published.
 
-Still open from today: every Vercel deploy since 10 Sept fails (dependabot previews included),
-so the live site is an older build — the build log needs reading in the Vercel dashboard.
+The Vercel deploys that failed from 10 Sept work again: on 2026-12-31 the live site was the newest commit.
