@@ -17,7 +17,9 @@ class FundiProfileUpdateSchema(Schema):
 
 class FundiVerificationSchema(Schema):
     id_number = fields.String(required=True, validate=validate.Length(min=5, max=50))
-    id_document_url = fields.String(required=True, validate=validate.Length(min=5, max=500))
+    id_document_url = fields.Url(
+        required=True, schemes={"https", "http"}, validate=validate.Length(max=500)
+    )
 
 
 class AddSkillSchema(Schema):

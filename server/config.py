@@ -71,6 +71,9 @@ class Config:
         "DARAJA_CALLBACK_URL",
         "https://fundi-connect-api.onrender.com/api/v1/payments/daraja/callback",
     )
+    # Safaricom does not sign its messages. This secret is part of the address it is told to
+    # call, so a message that arrives without it did not come from Safaricom.
+    DARAJA_CALLBACK_TOKEN = os.getenv("DARAJA_CALLBACK_TOKEN", "")
     DARAJA_SIMULATION_MODE = os.getenv("DARAJA_SIMULATION_MODE", "true").lower() in (
         "true",
         "1",
@@ -117,6 +120,17 @@ class ProductionConfig(Config):
         if missing:
             raise ValueError(
                 f"Missing required production environment variables: {', '.join(missing)}"
+            )
+
+        for var in ("SECRET_KEY", "JWT_SECRET_KEY"):
+            # These are the values printed in this public repository.
+            if "change-in-production" in os.environ[var] or "fallback-secret" in os.environ[var]:
+                raise ValueError(f"{var} is still the example value. Set a random one.")
+
+        if not cls.DARAJA_SIMULATION_MODE and len(cls.DARAJA_CALLBACK_TOKEN) < 24:
+            raise ValueError(
+                "DARAJA_CALLBACK_TOKEN must be a random value of 24 characters or more when "
+                "payments are real. Without it anybody could report a payment that never happened."
             )
 
         if cls.DARAJA_SIMULATION_MODE and not cls.ALLOW_SIMULATED_PAYMENTS:

@@ -1,12 +1,14 @@
 """Customer service requests and fundi quoting routes."""
 
 from flask import Blueprint, jsonify, request
+from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
 
 from server.extensions import db
 from server.models.booking import Booking
 from server.models.category import Category
 from server.models.notification import Notification
 from server.models.service_request import Quote, ServiceRequest
+from server.models.user import User
 from server.schemas.service_request import QuoteCreateSchema, ServiceRequestCreateSchema
 from server.services.escrow_service import EscrowService
 from server.utils.auth import (
@@ -51,7 +53,9 @@ def create_service_request():
     db.session.add(sr)
     db.session.commit()
 
-    return jsonify({"message": "Service request created", "service_request": sr.to_dict()}), 201
+    return jsonify(
+        {"message": "Service request created", "service_request": sr.to_dict(include_private=True)}
+    ), 201
 
 
 @service_requests_bp.route("", methods=["GET"])
@@ -89,8 +93,16 @@ def get_service_request_detail(sr_id: str):
     if not sr:
         raise NotFoundError("Service request not found")
 
-    # If logged in user is the owner, include all quotes
-    return jsonify({"service_request": sr.to_dict(include_quotes=True)}), 200
+    # Prices are between each fundi and the customer. Anybody else gets only the count.
+    viewer = None
+    if verify_jwt_in_request(optional=True):
+        viewer = db.session.get(User, get_jwt_identity())
+    is_owner = viewer is not None and (viewer.id == sr.customer_id or viewer.is_admin())
+    data = sr.to_dict(include_private=is_owner)
+    data["quotes"] = [
+        q.to_dict() for q in sr.quotes if is_owner or (viewer and q.fundi_id == viewer.id)
+    ]
+    return jsonify({"service_request": data}), 200
 
 
 @service_requests_bp.route("/<string:sr_id>/quotes", methods=["POST"])

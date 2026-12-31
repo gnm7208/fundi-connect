@@ -1,5 +1,7 @@
 """M-PESA Daraja payment and webhook callback routes."""
 
+import hmac
+
 from flask import Blueprint, current_app, jsonify, request
 
 from server.extensions import db, limiter
@@ -79,8 +81,18 @@ def initiate_stk_push():
 
 
 @payments_bp.route("/daraja/callback", methods=["POST"])
-def daraja_callback():
-    """Safaricom Daraja C2B STK Push webhook callback."""
+@payments_bp.route("/daraja/callback/<string:token>", methods=["POST"])
+def daraja_callback(token: str = ""):
+    """Safaricom Daraja C2B STK Push webhook callback.
+
+    The customer is given the CheckoutRequestID, so knowing it proves nothing. Only the
+    secret at the end of the address shows that the message is from Safaricom.
+    """
+    expected = current_app.config.get("DARAJA_CALLBACK_TOKEN") or ""
+    simulated = current_app.config.get("DARAJA_SIMULATION_MODE")
+    if not hmac.compare_digest(token.encode(), expected.encode()) or not (expected or simulated):
+        raise ForbiddenError("Unknown caller")
+
     payload = request.get_json() or {}
     stk_callback = payload.get("Body", {}).get("stkCallback", {})
 
@@ -103,6 +115,10 @@ def daraja_callback():
             elif name == "Amount" and item.get("Value") is not None:
                 # Daraja reports the amount in whole shillings.
                 paid_cents = int(round(float(item["Value"]) * 100))
+
+        if paid_cents is None:
+            current_app.logger.warning("M-PESA callback without an amount, not funded")
+            return jsonify({"ResultCode": 0, "ResultDesc": "No amount given"}), 200
 
         receipt_str = str(mpesa_receipt or f"REC-{checkout_request_id[:8]}")
         try:
@@ -177,8 +193,9 @@ def simulate_callback():
 @login_required
 def get_payment_status(checkout_request_id: str):
     """Check status of an STK push transaction."""
+    user = get_current_authenticated_user()
     escrow = EscrowTransaction.query.filter_by(checkout_request_id=checkout_request_id).first()
-    if not escrow:
+    if not escrow or (user.id not in (escrow.customer_id, escrow.fundi_id) and not user.is_admin()):
         raise NotFoundError("Transaction not found")
 
     return jsonify({"escrow": escrow.to_dict()}), 200

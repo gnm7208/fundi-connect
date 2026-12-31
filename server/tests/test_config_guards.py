@@ -48,5 +48,22 @@ def test_live_payments_pass_validation(monkeypatch):
     _production_env(monkeypatch)
     monkeypatch.setattr(ProductionConfig, "DARAJA_SIMULATION_MODE", False)
     monkeypatch.setattr(ProductionConfig, "ALLOW_SIMULATED_PAYMENTS", False)
+    monkeypatch.setattr(ProductionConfig, "DARAJA_CALLBACK_TOKEN", "x" * 32)
 
     ProductionConfig.validate()  # must not raise
+
+
+def test_live_payments_need_a_callback_secret(monkeypatch):
+    _production_env(monkeypatch)
+    monkeypatch.setattr(ProductionConfig, "DARAJA_SIMULATION_MODE", False)
+    monkeypatch.setattr(ProductionConfig, "DARAJA_CALLBACK_TOKEN", "")
+
+    with pytest.raises(ValueError, match="DARAJA_CALLBACK_TOKEN"):
+        ProductionConfig.validate()
+
+
+def test_production_refuses_the_example_secrets(monkeypatch):
+    _production_env(monkeypatch, JWT_SECRET_KEY="jwt-secret-key-change-in-production-fundi-2026")
+
+    with pytest.raises(ValueError, match="example value"):
+        ProductionConfig.validate()

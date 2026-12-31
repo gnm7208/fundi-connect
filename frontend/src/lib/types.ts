@@ -80,7 +80,6 @@ export interface FundiSearchResult extends FundiProfile {
 /** The public detail view, which merges user fields and recent reviews into the profile. */
 export interface FundiDetail extends FundiProfile {
   full_name: string
-  phone: string
   avatar_url: string | null
   recent_reviews: Review[]
 }
@@ -168,14 +167,15 @@ export interface ServiceRequest {
   id: string
   customer_id: string
   customer_name: string | null
-  customer_phone: string | null
+  /** This and the exact place are sent only to the customer and administrators. */
+  customer_phone?: string | null
   category_id: string
   category_name: string | null
   title: string
   description: string
   location_name: string
-  latitude: number | null
-  longitude: number | null
+  latitude?: number | null
+  longitude?: number | null
   budget_min_cents: number | null
   budget_max_cents: number | null
   preferred_date: string | null

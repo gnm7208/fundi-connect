@@ -37,6 +37,12 @@ def file_dispute():
     if user.id not in (booking.customer_id, booking.fundi_id) and not user.is_admin():
         raise ForbiddenError("Only participants in this booking can file a dispute")
 
+    # Money that was never paid, or has already moved, cannot be argued over. Marking it as
+    # disputed would let it be paid out a second time.
+    escrow = booking.escrow_transaction
+    if not escrow or escrow.status != "held_in_escrow":
+        raise ValidationError("A dispute can only be opened while the money is held in escrow")
+
     if booking.dispute:
         raise ConflictError("A dispute has already been filed for this booking")
 
@@ -48,8 +54,7 @@ def file_dispute():
         status="open",
     )
     booking.status = "disputed"
-    if booking.escrow_transaction:
-        booking.escrow_transaction.status = "disputed"
+    escrow.status = "disputed"
 
     db.session.add(dispute)
 
@@ -103,6 +108,11 @@ def respond_to_dispute(dispute_id: str):
     booking = dispute.booking
     if user.id not in (booking.customer_id, booking.fundi_id) and not user.is_admin():
         raise ForbiddenError("Unauthorized to respond to this dispute")
+
+    if user.id == dispute.initiated_by_id:
+        raise ForbiddenError("The other side answers this dispute. You have already given yours.")
+    if dispute.status not in ("open", "under_review"):
+        raise ConflictError("This dispute has been settled")
 
     schema = DisputeResponseSchema()
     errors = schema.validate(request.get_json() or {})

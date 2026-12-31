@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from server.extensions import db
 from server.models.booking import Booking
@@ -14,7 +14,7 @@ from server.models.user import User
 from server.schemas.dispute import DisputeResolveSchema
 from server.services.escrow_service import EscrowService
 from server.utils.auth import admin_required, get_current_authenticated_user
-from server.utils.errors import NotFoundError, ValidationError
+from server.utils.errors import ConflictError, NotFoundError, ValidationError
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -83,6 +83,11 @@ def get_pending_verifications():
         d["user_name"] = p.user.full_name if p.user else None
         d["email"] = p.user.email if p.user else None
         d["phone"] = p.user.phone if p.user else None
+        if current_app.config.get("ALLOW_SIMULATED_PAYMENTS"):
+            # The demo's administrator password is public, so what people typed is not shown.
+            for key in ("email", "phone", "id_number"):
+                d[key] = "hidden in the demo" if d.get(key) else None
+            d["id_document_url"] = None
         results.append(d)
 
     return jsonify({"pending_fundis": results, "count": len(results)}), 200
@@ -150,6 +155,9 @@ def resolve_dispute(dispute_id: str):
     dispute = db.session.get(Dispute, dispute_id)
     if not dispute:
         raise NotFoundError("Dispute not found")
+
+    if dispute.status not in ("open", "under_review"):
+        raise ConflictError("This dispute has already been settled")
 
     schema = DisputeResolveSchema()
     errors = schema.validate(request.get_json() or {})

@@ -105,6 +105,8 @@ class BookingService:
         if new_status == "cancelled":
             if not actor.is_admin() and actor.id not in (booking.customer_id, booking.fundi_id):
                 raise ForbiddenError("Only the customer, fundi, or admin can cancel this booking")
+            if current_status == "disputed" and not actor.is_admin():
+                raise ForbiddenError("This job is in dispute. An administrator will settle it.")
 
             if booking.escrow_transaction and booking.escrow_transaction.status == "held_in_escrow":
                 EscrowService.refund_escrow_to_customer(

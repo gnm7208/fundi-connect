@@ -18,6 +18,7 @@
 | 2026-09-03 | Frontend deploy (Vercel) | Completed | <https://fundi-connect-pi.vercel.app> |
 | 2026-09-03 | Backend deploy (Render) | Completed | <https://fundi-connect-api.onrender.com> — Neon Postgres (eu-central-1), demo data seeded on first boot |
 | 2026-09-03 | End-to-end verification on production | Completed | Login → search → booking → STK push → escrow funded, driven through the live site on a phone viewport |
+| 2026-12-31 | Second security check | Completed | Closed: sign-up accepted the administrator role, public job list showed phones and exact places, payment messages could be faked, disputes could pay out twice, all visitors shared one rate limit. 69 tests |
 | — | Alembic migrations | Pending | `flask init-db` is the interim; cannot alter existing tables |
 | — | Frontend test suite | Pending | Currently covered by typecheck, lint and build only |
 

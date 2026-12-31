@@ -82,7 +82,11 @@ class EscrowService:
         amount_cents: int | None = None,
     ) -> EscrowTransaction:
         """Lock funds into escrow after M-PESA confirmation."""
-        escrow = EscrowTransaction.query.filter_by(checkout_request_id=checkout_request_id).first()
+        escrow = (
+            EscrowTransaction.query.filter_by(checkout_request_id=checkout_request_id)
+            .with_for_update()
+            .first()
+        )
         if not escrow:
             raise NotFoundError(
                 f"No escrow record found for checkout request '{checkout_request_id}'"
@@ -90,6 +94,10 @@ class EscrowService:
 
         if escrow.status == "held_in_escrow":
             return escrow  # idempotent
+
+        # A late or repeated message must not put money back that was already paid out or returned.
+        if escrow.status != "pending":
+            raise EscrowError(f"Payment already dealt with (status '{escrow.status}')")
 
         # A short payment must never unlock the job: the fundi would be promised a
         # payout larger than the funds actually collected.
@@ -127,14 +135,26 @@ class EscrowService:
         db.session.commit()
         return escrow
 
+    @staticmethod
+    def _locked_escrow(booking: Booking) -> EscrowTransaction:
+        """The booking's escrow, held until commit so the same money cannot move twice at once."""
+        escrow = (
+            db.session.query(EscrowTransaction)
+            .filter_by(booking_id=booking.id)
+            .with_for_update()
+            .populate_existing()
+            .one_or_none()
+        )
+        if not escrow:
+            raise EscrowError("No escrow record exists for this booking")
+        return escrow
+
     @classmethod
     def release_escrow_to_fundi(
         cls, booking: Booking, released_by: User | None = None
     ) -> EscrowTransaction:
         """Release escrow funds to fundi wallet upon customer confirmation or admin resolution."""
-        escrow = booking.escrow_transaction
-        if not escrow:
-            raise EscrowError("No escrow record exists for this booking")
+        escrow = cls._locked_escrow(booking)
 
         if escrow.status not in ("held_in_escrow", "disputed"):
             raise StateTransitionError(
@@ -156,7 +176,9 @@ class EscrowService:
             db.session.add(fundi_user.wallet)
             db.session.flush()
 
-        wallet = fundi_user.wallet
+        wallet = db.session.get(
+            Wallet, fundi_user.wallet.id, with_for_update=True, populate_existing=True
+        )
         wallet.balance_cents += escrow.fundi_payout_cents
 
         # 4. Create Immutable Wallet Transaction
@@ -192,9 +214,7 @@ class EscrowService:
         cls, booking: Booking, reason: str = "Job cancelled / refund granted"
     ) -> EscrowTransaction:
         """Refund escrow funds back to customer."""
-        escrow = booking.escrow_transaction
-        if not escrow:
-            raise EscrowError("No escrow record exists for this booking")
+        escrow = cls._locked_escrow(booking)
 
         if escrow.status not in ("held_in_escrow", "disputed"):
             raise StateTransitionError(

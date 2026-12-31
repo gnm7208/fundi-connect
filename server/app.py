@@ -64,8 +64,10 @@ def create_app(config_name: str | None = None) -> Flask:
         db_status = "healthy"
         try:
             db.session.execute(text("SELECT 1"))
-        except Exception as e:
-            db_status = f"unhealthy: {str(e)}"
+        except Exception:
+            # The reason can name the database's address, and anybody can open this page.
+            app.logger.exception("Health check could not reach the database")
+            db_status = "unhealthy"
 
         return (
             jsonify(

@@ -58,19 +58,24 @@ class ServiceRequest(db.Model):
     quotes = relationship("Quote", back_populates="service_request", cascade="all, delete-orphan")
     bookings = relationship("Booking", back_populates="service_request")
 
-    def to_dict(self, include_quotes: bool = False) -> dict:
+    def to_dict(self, include_quotes: bool = False, include_private: bool = False) -> dict:
+        """Serialize the request.
+
+        `include_private` adds the customer's phone and the exact place. The list of jobs is
+        open to everybody, so it stays off except for the customer and administrators.
+        """
+        full_name = self.customer.full_name if self.customer else None
         data = {
             "id": self.id,
             "customer_id": self.customer_id,
-            "customer_name": self.customer.full_name if self.customer else None,
-            "customer_phone": self.customer.phone if self.customer else None,
+            "customer_name": full_name
+            if include_private or not full_name
+            else full_name.split()[0],
             "category_id": self.category_id,
             "category_name": self.category.name if self.category else None,
             "title": self.title,
             "description": self.description,
             "location_name": self.location_name,
-            "latitude": self.latitude,
-            "longitude": self.longitude,
             "budget_min_cents": self.budget_min_cents,
             "budget_max_cents": self.budget_max_cents,
             "budget_min_kes": (self.budget_min_cents / 100) if self.budget_min_cents else None,
@@ -80,6 +85,10 @@ class ServiceRequest(db.Model):
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "quote_count": len(self.quotes),
         }
+        if include_private:
+            data["customer_phone"] = self.customer.phone if self.customer else None
+            data["latitude"] = self.latitude
+            data["longitude"] = self.longitude
         if include_quotes:
             data["quotes"] = [quote.to_dict() for quote in self.quotes]
         return data

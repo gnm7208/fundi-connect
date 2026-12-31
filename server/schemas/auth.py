@@ -6,12 +6,13 @@ from marshmallow import Schema, fields, validate
 class RegisterSchema(Schema):
     email = fields.Email(required=True)
     phone = fields.String(required=True)
-    password = fields.String(required=True, validate=validate.Length(min=6))
+    password = fields.String(required=True, validate=validate.Length(min=8, max=128))
     full_name = fields.String(required=True, validate=validate.Length(min=2, max=120))
     role = fields.String(
         required=False,
         load_default="customer",
-        validate=validate.OneOf(["customer", "fundi", "admin"]),
+        # Never "admin": this form is open to everybody.
+        validate=validate.OneOf(["customer", "fundi"]),
     )
     # Optional initial fundi profile fields when signing up as fundi
     business_name = fields.String(required=False, allow_none=True)

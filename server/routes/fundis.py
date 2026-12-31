@@ -161,7 +161,6 @@ def get_fundi_detail(fundi_id: str):
     profile = fundi.fundi_profile
     data = profile.to_dict(include_skills=True)
     data["full_name"] = fundi.full_name
-    data["phone"] = fundi.phone
     data["avatar_url"] = fundi.avatar_url
 
     # Include recent reviews

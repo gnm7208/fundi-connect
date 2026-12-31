@@ -149,6 +149,7 @@ The backend deploys to **Render** from `render.yaml` (a Blueprint that also prov
 2. Render reads `render.yaml` and creates the web service plus a free PostgreSQL database. `SECRET_KEY` and `JWT_SECRET_KEY` are generated automatically.
 3. Fill in the variables marked `sync: false`:
    - `CORS_ORIGINS` — your Vercel URL — `https://fundi-connect-pi.vercel.app`. Without this the browser blocks every API call.
+   - `DARAJA_CALLBACK_TOKEN` — made by Render; keep it secret.
    - `DARAJA_*` — your Safaricom Daraja sandbox credentials, if running live payments.
 
    The live deployment uses an external **Neon** PostgreSQL instance rather than the
@@ -181,7 +182,7 @@ Because the deployed frontend and API are on different origins, the app authenti
 ## Testing & quality
 
 ```bash
-pytest server/tests -q       # 54 tests
+pytest server/tests -q       # 69 tests
 ruff check server/           # lint
 ruff format server/          # format
 
@@ -198,8 +199,12 @@ CI runs all of the above on every push and pull request (`.github/workflows/ci.y
 
 ## Security notes
 
-- **Rate limits** — register 3/min, login 5/min, STK push 10/min, payouts 5/min.
+- **Rate limits**, counted for each visitor — register 3/min, login 5/min, STK push 10/min, payouts 5/min.
 - **Escrow integrity** — a short M-PESA payment never funds a job; the webhook amount is verified against the escrow record before funds are marked as held.
+- **Payment messages** — Safaricom does not sign them, so the callback address ends in a secret (`DARAJA_CALLBACK_TOKEN`). A message without it is refused, and real payments will not start without one. A repeated message cannot fund a job whose money was already paid out or returned.
+- **Disputes** — only while the money is held in escrow, answered by the other side, and settled once.
+- **Who sees what** — the public job list shows a first name and an area. The customer's phone and exact place go only to the customer and administrators, and a fundi sees only their own quote. Nobody can sign up as an administrator.
+- **Public demo** — its administrator password is in this file, so contact details and ID numbers are hidden on the verification screen there.
 - **Payment simulation** is authenticated, restricted to the paying customer, and disabled outside simulation mode.
 - **Production config validation** runs at boot: missing secrets, or simulated payments without an explicit demo opt-in, refuse to start.
 - **Passwords** are bcrypt-hashed; ID numbers and admin verification notes are never returned by public endpoints.

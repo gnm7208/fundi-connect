@@ -53,3 +53,5 @@ services:
         sync: false
       - key: DARAJA_CALLBACK_URL
         sync: false
+      - key: DARAJA_CALLBACK_TOKEN
+        generateValue: true

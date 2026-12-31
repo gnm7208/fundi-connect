@@ -20,6 +20,9 @@ class DarajaService:
         self.passkey = current_app.config.get("DARAJA_PASSKEY")
         self.shortcode = current_app.config.get("DARAJA_SHORTCODE", "174379")
         self.callback_url = current_app.config.get("DARAJA_CALLBACK_URL")
+        callback_token = current_app.config.get("DARAJA_CALLBACK_TOKEN")
+        if callback_token:
+            self.callback_url = f"{self.callback_url.rstrip('/')}/{callback_token}"
         self.simulation_mode = current_app.config.get("DARAJA_SIMULATION_MODE", True)
 
         self.base_url = (

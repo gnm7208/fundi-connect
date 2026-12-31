@@ -38,7 +38,7 @@ export function RegisterPage() {
     if (fullName.trim().length < 2) next.full_name = 'Tell us your name.'
     if (!email.includes('@')) next.email = 'Enter a valid email address.'
     if (!isValidKenyanPhone(phone)) next.phone = 'Use a Kenyan number, e.g. 0712 345 678.'
-    if (password.length < 6) next.password = 'At least 6 characters.'
+    if (password.length < 8) next.password = 'At least 8 characters.'
     if (role === 'fundi' && !locationName.trim()) next.location_name = 'Where do you work?'
     setFieldErrors(next)
     return Object.keys(next).length === 0
@@ -144,7 +144,7 @@ export function RegisterPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          hint="At least 6 characters"
+          hint="At least 8 characters"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           error={fieldErrors.password}
